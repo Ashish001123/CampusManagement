@@ -1,7 +1,9 @@
 package com.autorabbit.service;
 
 import com.autorabbit.model.Faculty;
+import com.autorabbit.model.Course;
 import com.autorabbit.repository.FacultyRepository;
+import com.autorabbit.repository.CourseRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -12,6 +14,9 @@ public class FacultyService {
 
     @Autowired
     private FacultyRepository facultyRepository;
+
+    @Autowired
+    private CourseRepository courseRepository;
 
     public List<Faculty> getAllFaculty() {
         return facultyRepository.findAll();
@@ -48,10 +53,17 @@ public class FacultyService {
     }
 
     public void deleteFaculty(Long id) {
-        if (!facultyRepository.existsById(id)) {
-            throw new RuntimeException("Faculty not found with id: " + id);
+        Faculty faculty = facultyRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Faculty not found with id: " + id));
+
+        // Set faculty reference to null in all courses before deleting the faculty profile
+        List<Course> courses = courseRepository.findByFacultyId(id);
+        for (Course course : courses) {
+            course.setFaculty(null);
+            courseRepository.save(course);
         }
-        facultyRepository.deleteById(id);
+
+        facultyRepository.delete(faculty);
     }
 
     public List<Faculty> getFacultyByDepartment(String department) {

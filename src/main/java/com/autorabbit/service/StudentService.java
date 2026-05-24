@@ -1,7 +1,9 @@
 package com.autorabbit.service;
 
 import com.autorabbit.model.Student;
+import com.autorabbit.model.Attendance;
 import com.autorabbit.repository.StudentRepository;
+import com.autorabbit.repository.AttendanceRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -12,6 +14,9 @@ public class StudentService {
 
     @Autowired
     private StudentRepository studentRepository;
+
+    @Autowired
+    private AttendanceRepository attendanceRepository;
 
     public List<Student> getAllStudents() {
         return studentRepository.findAll();
@@ -52,10 +57,14 @@ public class StudentService {
     }
 
     public void deleteStudent(Long id) {
-        if (!studentRepository.existsById(id)) {
-            throw new RuntimeException("Student not found with id: " + id);
-        }
-        studentRepository.deleteById(id);
+        Student student = studentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Student not found with id: " + id));
+
+        // Delete all attendance records associated with this student first
+        List<Attendance> attendances = attendanceRepository.findByStudentId(id);
+        attendanceRepository.deleteAll(attendances);
+
+        studentRepository.delete(student);
     }
 
     public List<Student> getStudentsByDepartment(String department) {

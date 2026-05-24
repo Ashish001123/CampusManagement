@@ -2,8 +2,10 @@ package com.autorabbit.service;
 
 import com.autorabbit.model.Course;
 import com.autorabbit.model.Faculty;
+import com.autorabbit.model.Attendance;
 import com.autorabbit.repository.CourseRepository;
 import com.autorabbit.repository.FacultyRepository;
+import com.autorabbit.repository.AttendanceRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -17,6 +19,9 @@ public class CourseService {
 
     @Autowired
     private FacultyRepository facultyRepository;
+
+    @Autowired
+    private AttendanceRepository attendanceRepository;
 
     public List<Course> getAllCourses() {
         return courseRepository.findAll();
@@ -57,10 +62,14 @@ public class CourseService {
     }
 
     public void deleteCourse(Long id) {
-        if (!courseRepository.existsById(id)) {
-            throw new RuntimeException("Course not found with id: " + id);
-        }
-        courseRepository.deleteById(id);
+        Course course = courseRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Course not found with id: " + id));
+
+        // Delete all attendance records associated with this course first
+        List<Attendance> attendances = attendanceRepository.findByCourseId(id);
+        attendanceRepository.deleteAll(attendances);
+
+        courseRepository.delete(course);
     }
 
     public List<Course> getCoursesByDepartment(String department) {
