@@ -1,0 +1,39 @@
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.nextVal
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# IDEs
+.idea/
+*.iml
+*.iws
+*.ipr
+.classpath
+.project
+.settings/
+.factorypath
+.recommenders/
+
+# macOS
+.DS_Store
+
+# Logs
+logs/
+*.log
+
+# Temp/Crash dumps
+/clearcase/
+/cvs/
+/el/
+/lost+found/
+/meta/
+/SCCS/
+/vss/
+.attach_pid*
+hs_err_pid*
